@@ -24,6 +24,10 @@
         <DefineConstants>OSX</DefineConstants>
     </PropertyGroup>
 
+    <PropertyGroup Condition="'$(AnnouncementPreviewFile)' != ''">
+        <DefineConstants>$(DefineConstants);ANNOUNCEMENT_PREVIEW</DefineConstants>
+    </PropertyGroup>
+
     <ItemGroup>
       <InternalsVisibleTo Include="BedrockBoot.Theme.Tests" />
     </ItemGroup>

@@ -159,19 +159,23 @@
                 </ToggleSwitch>
             </onePointControls:SettingCard>
 
-            <onePointControls:SettingCard Header="游戏内浮窗缩放"
-                                          Description="默认自动按分辨率与 DPI 缩放，也可手动指定比例（重启游戏生效）"
-                                          Glyph="&#xF158;">
-                <ComboBox Name="OverlayScaleCombo"
-                          Width="160"
-                          SelectionChanged="OverlayScaleCombo_OnSelectionChanged">
-                    <ComboBoxItem Content="自动" Tag="0" />
+            <onePointControls:SettingCard Header="{DynamicResource Settings.Game.Overlay.Scale.Title}"
+                                          Description="{DynamicResource Settings.Game.Overlay.Scale.Desc}"
+                                          Glyph="&#xE740;">
+                <ComboBox Name="UiOverlayScale"
+                          Width="200"
+                          IsEnabled="{Binding IsChecked, ElementName=IsOpenGameLayering}"
+                          SelectionChanged="UiOverlayScale_OnSelectionChanged">
+                    <ComboBoxItem Content="{DynamicResource Settings.Game.Overlay.Scale.Auto}" Tag="0" />
+                    <ComboBoxItem Content="50%" Tag="0.5" />
                     <ComboBoxItem Content="75%" Tag="0.75" />
-                    <ComboBoxItem Content="100%" Tag="1.0" />
+                    <ComboBoxItem Content="100%" Tag="1" />
                     <ComboBoxItem Content="125%" Tag="1.25" />
                     <ComboBoxItem Content="150%" Tag="1.5" />
                     <ComboBoxItem Content="175%" Tag="1.75" />
-                    <ComboBoxItem Content="200%" Tag="2.0" />
+                    <ComboBoxItem Content="200%" Tag="2" />
+                    <ComboBoxItem Content="250%" Tag="2.5" />
+                    <ComboBoxItem Content="300%" Tag="3" />
                 </ComboBox>
             </onePointControls:SettingCard>
 

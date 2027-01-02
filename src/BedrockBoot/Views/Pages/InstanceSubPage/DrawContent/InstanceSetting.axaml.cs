@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
@@ -43,6 +44,7 @@ public partial class InstanceSetting : UserControl
 
     public VersionConfig VersionInfo { get; set; }
     public bool IsEdit { get; set; }
+    private ComboBoxItem? _customUiOverlayScale;
 
     public void UpdateUi()
     {
@@ -62,8 +64,7 @@ public partial class InstanceSetting : UserControl
         InstanceIsolationPanel.IsVisible = InstanceIsolationPanel.IsEnabled =
             VersionInfo.Info.BuildType == MinecraftBuildTypeVersion.GDK;
 #if WINDOWS
-        RenderApi.IsVisible = IsRunAdminCard.IsVisible = VersionInfo.Info.BuildType == MinecraftBuildTypeVersion.GDK &&
-                                             !GlobalModel.Config.Data.IsUseMultipleUsers;
+        RenderApi.IsVisible = IsRunAdminCard.IsVisible = VersionInfo.Info.BuildType == MinecraftBuildTypeVersion.GDK;
         VulkanInfo.IsVisible =
             VersionInfo.Config.VisualConfig.RenderBackend == Standard.Entity.Game.RenderBackend.Vulkan &&
             !Models.Pack.DllMods.PreLoadNet.RenderBackend.IsInstalled();
@@ -81,7 +82,7 @@ public partial class InstanceSetting : UserControl
         PatchVisualBlur.IsChecked = VersionInfo.Config.VisualConfig.IsEnableMotionBlur;
         MotionValue.Value = VersionInfo.Config.VisualConfig.MotionBlurStrength;
         IsOpenGameLayering.IsChecked = VersionInfo.Config.IsEnableUiOverlay;
-        OverlayScaleCombo.SelectedIndex = GetOverlayScaleIndex(VersionInfo.Config.UiOverlayScale);
+        UpdateUiOverlayScale();
         IsUseShortWatermark.IsChecked = VersionInfo.Config.IsShortWatermark;
         DataFolderComeType.SelectedIndex = (int)VersionInfo.Config.IsolatedConfig.IsolatedType;
 
@@ -213,6 +214,41 @@ public partial class InstanceSetting : UserControl
                 IsolationCoreHelper.GetRealFolderFunc.Invoke(VersionInfo);
             GameInfoHelper.SaveVersionConfig(VersionInfo);
         }
+    }
+
+    private static bool TryGetUiOverlayScale(ComboBoxItem item, out float scale) =>
+        float.TryParse(item.Tag?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out scale);
+
+    private void UpdateUiOverlayScale()
+    {
+        if (_customUiOverlayScale != null)
+        {
+            UiOverlayScale.Items.Remove(_customUiOverlayScale);
+            _customUiOverlayScale = null;
+        }
+        var scale = VersionInfo.Config.UiOverlayScale;
+        if (!float.IsFinite(scale) || scale <= 0f) scale = 0f;
+        foreach (var value in UiOverlayScale.Items)
+        {
+            if (value is not ComboBoxItem item || !TryGetUiOverlayScale(item, out var preset) || preset != scale) continue;
+            UiOverlayScale.SelectedItem = item;
+            return;
+        }
+        _customUiOverlayScale = new ComboBoxItem
+        {
+            Content = $"{scale * 100f:0.##}%",
+            Tag = scale.ToString("R", CultureInfo.InvariantCulture),
+        };
+        UiOverlayScale.Items.Add(_customUiOverlayScale);
+        UiOverlayScale.SelectedItem = _customUiOverlayScale;
+    }
+
+    private void UiOverlayScale_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!IsEdit || !ReferenceEquals(e.Source, UiOverlayScale) ||
+            UiOverlayScale.SelectedItem is not ComboBoxItem item || !TryGetUiOverlayScale(item, out var scale)) return;
+        VersionInfo.Config.UiOverlayScale = scale;
+        GameInfoHelper.SaveVersionConfig(VersionInfo);
     }
 
     private void RenderBackend_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
